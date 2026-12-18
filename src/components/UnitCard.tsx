@@ -47,39 +47,39 @@ const MODE_ACCENT: Record<
   }
 > = {
   cool: {
-    cardBorder: 'border-sky-500/35',
-    pill: 'border-sky-500/30 bg-sky-500/12 text-sky-200',
+    cardBorder: 'border-sky-400/35',
+    pill: 'border-sky-400/35 bg-sky-400/12 text-sky-200',
     powerActive:
-      'border-sky-400/60 bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20',
-    selectedBtn: 'border-sky-400 bg-sky-500/20 text-sky-100',
+      'border-sky-300/60 bg-[#38bdf8] text-slate-950 shadow-lg shadow-sky-400/20',
+    selectedBtn: 'border-sky-400 bg-sky-400/20 text-sky-100',
   },
   heat: {
-    cardBorder: 'border-orange-500/35',
-    pill: 'border-orange-500/30 bg-orange-500/12 text-orange-200',
+    cardBorder: 'border-orange-400/35',
+    pill: 'border-orange-400/35 bg-orange-400/12 text-orange-200',
     powerActive:
-      'border-orange-400/60 bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20',
-    selectedBtn: 'border-orange-400 bg-orange-500/20 text-orange-100',
+      'border-orange-300/60 bg-[#fb923c] text-slate-950 shadow-lg shadow-orange-400/20',
+    selectedBtn: 'border-orange-400 bg-orange-400/20 text-orange-100',
   },
   dry: {
-    cardBorder: 'border-teal-500/35',
-    pill: 'border-teal-500/30 bg-teal-500/12 text-teal-200',
+    cardBorder: 'border-violet-400/35',
+    pill: 'border-violet-400/35 bg-violet-400/12 text-violet-200',
     powerActive:
-      'border-teal-400/60 bg-teal-500 text-slate-950 shadow-lg shadow-teal-500/20',
-    selectedBtn: 'border-teal-400 bg-teal-500/20 text-teal-100',
+      'border-violet-300/60 bg-[#a78bfa] text-slate-950 shadow-lg shadow-violet-400/20',
+    selectedBtn: 'border-violet-400 bg-violet-400/20 text-violet-100',
   },
   fan: {
-    cardBorder: 'border-indigo-500/35',
-    pill: 'border-indigo-500/30 bg-indigo-500/12 text-indigo-200',
+    cardBorder: 'border-slate-400/40',
+    pill: 'border-slate-400/40 bg-slate-400/15 text-slate-200',
     powerActive:
-      'border-indigo-400/60 bg-indigo-500 text-slate-950 shadow-lg shadow-indigo-500/20',
-    selectedBtn: 'border-indigo-400 bg-indigo-500/20 text-indigo-100',
+      'border-slate-300/60 bg-[#94a3b8] text-slate-950 shadow-lg shadow-slate-400/20',
+    selectedBtn: 'border-slate-400 bg-slate-400/20 text-slate-100',
   },
   auto: {
-    cardBorder: 'border-pink-500/35',
-    pill: 'border-pink-500/30 bg-pink-500/12 text-pink-200',
+    cardBorder: 'border-emerald-400/35',
+    pill: 'border-emerald-400/35 bg-emerald-400/12 text-emerald-200',
     powerActive:
-      'border-pink-400/60 bg-pink-500 text-slate-950 shadow-lg shadow-pink-500/20',
-    selectedBtn: 'border-pink-400 bg-pink-500/20 text-pink-100',
+      'border-emerald-300/60 bg-[#34d399] text-slate-950 shadow-lg shadow-emerald-400/20',
+    selectedBtn: 'border-emerald-400 bg-emerald-400/20 text-emerald-100',
   },
 };
 
@@ -153,6 +153,7 @@ export function UnitCard({
         mode={status.mode}
         fan={status.fan}
         vaneVertical={status.vaneVertical}
+        indoorTemp={status.indoorTemp}
         setpoint={status.setpoint}
         isPending={isPending}
       />

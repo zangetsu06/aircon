@@ -6,8 +6,10 @@ import {
   deriveVisualizerState,
   getFanAirflowMetrics,
   getVaneAirflowTransform,
+  getVisualizerAirflowPalette,
   getVisualizerModePalette,
   readUnitVisualModel,
+  resolveAutoAirflowAction,
   writeUnitVisualModel,
   type StorageLike,
 } from '@/lib/visualizer';
@@ -26,22 +28,68 @@ function makeMemoryStorage(initial: Record<string, string> = {}): StorageLike {
 
 describe('AirConVisualizer helpers', () => {
   it('maps all 5 AC modes to their distinct airflow color palettes', () => {
-    expect(getVisualizerModePalette('cool').name).toBe('Icy Blue');
+    expect(getVisualizerModePalette('cool').name).toBe('Icy Cyan');
     expect(getVisualizerModePalette('cool').primary).toBe('#38bdf8');
 
     expect(getVisualizerModePalette('heat').name).toBe('Warm Amber');
     expect(getVisualizerModePalette('heat').primary).toBe('#fb923c');
 
-    expect(getVisualizerModePalette('dry').name).toBe('Teal');
-    expect(getVisualizerModePalette('dry').primary).toBe('#2dd4bf');
+    expect(getVisualizerModePalette('dry').name).toBe('Soft Violet');
+    expect(getVisualizerModePalette('dry').primary).toBe('#a78bfa');
 
-    expect(getVisualizerModePalette('fan').name).toBe('Crisp White');
-    expect(getVisualizerModePalette('fan').primary).toBe('#f8fafc');
+    expect(getVisualizerModePalette('fan').name).toBe('Cool Silver');
+    expect(getVisualizerModePalette('fan').primary).toBe('#94a3b8');
 
-    expect(getVisualizerModePalette('auto').name).toBe('Pink');
-    expect(getVisualizerModePalette('auto').primary).toBe('#f472b6');
+    expect(getVisualizerModePalette('auto').name).toBe('Emerald Green');
+    expect(getVisualizerModePalette('auto').primary).toBe('#34d399');
 
     expect(getVisualizerModePalette(null).name).toBe('Neutral');
+  });
+
+  it('dynamically tints Auto airflow based on indoorTemp vs setpoint with a 0.5°C deadband', () => {
+    // Actively cooling (indoor > setpoint + 0.5°C) -> icy cyan airflow, emerald mode identity
+    const autoCooling = deriveVisualizerState({
+      power: true,
+      mode: 'auto',
+      fan: 0,
+      vaneVertical: 0,
+      indoorTemp: 25,
+      setpoint: 22,
+      isPending: false,
+    });
+    expect(autoCooling.palette.primary).toBe('#34d399');
+    expect(autoCooling.autoAction).toBe('cooling');
+    expect(autoCooling.airflowPalette.primary).toBe('#38bdf8');
+
+    // Actively heating (indoor < setpoint - 0.5°C) -> warm amber airflow, emerald mode identity
+    const autoHeating = deriveVisualizerState({
+      power: true,
+      mode: 'auto',
+      fan: 0,
+      vaneVertical: 0,
+      indoorTemp: 19,
+      setpoint: 22,
+      isPending: false,
+    });
+    expect(autoHeating.palette.primary).toBe('#34d399');
+    expect(autoHeating.autoAction).toBe('heating');
+    expect(autoHeating.airflowPalette.primary).toBe('#fb923c');
+
+    // Maintaining within 0.5°C (inclusive, including floating-point boundary) -> soft emerald
+    expect(resolveAutoAirflowAction(22, 22)).toBe('maintaining');
+    expect(resolveAutoAirflowAction(22.5, 22)).toBe('maintaining');
+    expect(resolveAutoAirflowAction(21.5, 22)).toBe('maintaining');
+    expect(resolveAutoAirflowAction(22.6, 22.1)).toBe('maintaining');
+    expect(resolveAutoAirflowAction(null, 22)).toBe('maintaining');
+
+    const autoMaintaining = getVisualizerAirflowPalette('auto', 22.4, 22);
+    expect(autoMaintaining.autoAction).toBe('maintaining');
+    expect(autoMaintaining.palette.primary).toBe('#34d399');
+
+    // Non-Auto modes always keep their own palette regardless of temp delta
+    const coolWhileCold = getVisualizerAirflowPalette('cool', 18, 24);
+    expect(coolWhileCold.autoAction).toBeNull();
+    expect(coolWhileCold.palette.primary).toBe('#38bdf8');
   });
 
   it('scales airflow animation speed and intensity by fan speed and softens standby', () => {

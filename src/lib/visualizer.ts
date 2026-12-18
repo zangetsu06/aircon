@@ -134,44 +134,44 @@ export interface VisualizerModePalette {
 
 const MODE_PALETTES: Record<UnitMode, VisualizerModePalette> = {
   cool: {
-    name: 'Icy Blue',
+    name: 'Icy Cyan',
     primary: '#38bdf8',
     glow: '#0ea5e9',
     highlight: '#bae6fd',
     led: '#38bdf8',
-    stageTint: 'rgba(14, 165, 233, 0.14)',
+    stageTint: 'rgba(56, 189, 248, 0.14)',
   },
   heat: {
     name: 'Warm Amber',
     primary: '#fb923c',
-    glow: '#f59e0b',
-    highlight: '#fde68a',
+    glow: '#f97316',
+    highlight: '#fed7aa',
     led: '#fb923c',
-    stageTint: 'rgba(245, 158, 11, 0.14)',
+    stageTint: 'rgba(251, 146, 60, 0.14)',
   },
   dry: {
-    name: 'Teal',
-    primary: '#2dd4bf',
-    glow: '#14b8a6',
-    highlight: '#99f6e4',
-    led: '#2dd4bf',
-    stageTint: 'rgba(20, 184, 166, 0.13)',
+    name: 'Soft Violet',
+    primary: '#a78bfa',
+    glow: '#8b5cf6',
+    highlight: '#ddd6fe',
+    led: '#a78bfa',
+    stageTint: 'rgba(167, 139, 250, 0.14)',
   },
   fan: {
-    name: 'Crisp White',
-    primary: '#f8fafc',
-    glow: '#cbd5e1',
-    highlight: '#ffffff',
-    led: '#e2e8f0',
-    stageTint: 'rgba(226, 232, 240, 0.10)',
+    name: 'Cool Silver',
+    primary: '#94a3b8',
+    glow: '#64748b',
+    highlight: '#e2e8f0',
+    led: '#94a3b8',
+    stageTint: 'rgba(148, 163, 184, 0.12)',
   },
   auto: {
-    name: 'Pink',
-    primary: '#f472b6',
-    glow: '#ec4899',
-    highlight: '#fbcfe8',
-    led: '#f472b6',
-    stageTint: 'rgba(236, 72, 153, 0.14)',
+    name: 'Emerald Green',
+    primary: '#34d399',
+    glow: '#10b981',
+    highlight: '#a7f3d0',
+    led: '#34d399',
+    stageTint: 'rgba(52, 211, 153, 0.14)',
   },
 };
 
@@ -184,11 +184,59 @@ const NEUTRAL_PALETTE: VisualizerModePalette = {
   stageTint: 'rgba(148, 163, 184, 0.08)',
 };
 
+export type AutoAirflowAction = 'cooling' | 'heating' | 'maintaining';
+
+export const AUTO_MAINTAIN_DEADBAND_C = 0.5;
+
 export function getVisualizerModePalette(
   mode: UnitMode | null
 ): VisualizerModePalette {
   if (!mode) return NEUTRAL_PALETTE;
   return MODE_PALETTES[mode] ?? NEUTRAL_PALETTE;
+}
+
+export function resolveAutoAirflowAction(
+  indoorTemp: number | null | undefined,
+  setpoint: number | null | undefined
+): AutoAirflowAction {
+  if (
+    indoorTemp === null ||
+    indoorTemp === undefined ||
+    setpoint === null ||
+    setpoint === undefined ||
+    !Number.isFinite(indoorTemp) ||
+    !Number.isFinite(setpoint)
+  ) {
+    return 'maintaining';
+  }
+
+  const delta = indoorTemp - setpoint;
+  if (Math.abs(delta) <= AUTO_MAINTAIN_DEADBAND_C + 1e-9) {
+    return 'maintaining';
+  }
+  return delta > 0 ? 'cooling' : 'heating';
+}
+
+export function getVisualizerAirflowPalette(
+  mode: UnitMode | null,
+  indoorTemp?: number | null,
+  setpoint?: number | null
+): { palette: VisualizerModePalette; autoAction: AutoAirflowAction | null } {
+  if (mode !== 'auto') {
+    return {
+      palette: getVisualizerModePalette(mode),
+      autoAction: null,
+    };
+  }
+
+  const autoAction = resolveAutoAirflowAction(indoorTemp, setpoint);
+  if (autoAction === 'cooling') {
+    return { palette: MODE_PALETTES.cool, autoAction };
+  }
+  if (autoAction === 'heating') {
+    return { palette: MODE_PALETTES.heat, autoAction };
+  }
+  return { palette: MODE_PALETTES.auto, autoAction };
 }
 
 export interface FanAirflowMetrics {
@@ -396,6 +444,8 @@ export interface DerivedVisualizerState {
   isAirflowVisible: boolean;
   isLedPulsing: boolean;
   palette: VisualizerModePalette;
+  airflowPalette: VisualizerModePalette;
+  autoAction: AutoAirflowAction | null;
   fanMetrics: FanAirflowMetrics;
   vane: VaneAirflowTransform;
 }
@@ -406,17 +456,26 @@ export function deriveVisualizerState(input: {
   mode: UnitMode | null;
   fan: number | null;
   vaneVertical: number | null;
+  indoorTemp?: number | null;
+  setpoint?: number | null;
   isPending: boolean;
 }): DerivedVisualizerState {
   // Strictly confirmed power drives the mechanical flap and airflow—never optimistic.
   const isLouverOpen = input.power;
   const isAirflowVisible = input.power;
+  const airflow = getVisualizerAirflowPalette(
+    input.mode,
+    input.indoorTemp,
+    input.setpoint
+  );
 
   return {
     isLouverOpen,
     isAirflowVisible,
     isLedPulsing: input.isPending,
     palette: getVisualizerModePalette(input.mode),
+    airflowPalette: airflow.palette,
+    autoAction: airflow.autoAction,
     fanMetrics: getFanAirflowMetrics(input.fan, Boolean(input.standby)),
     vane: getVaneAirflowTransform(input.vaneVertical, input.power),
   };

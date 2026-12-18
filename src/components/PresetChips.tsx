@@ -16,11 +16,11 @@ interface PresetChipsProps {
 }
 
 const ACCENT_STYLES = {
-  cool: 'border-sky-500/30 bg-sky-500/10 text-sky-200 hover:border-sky-400/50 hover:bg-sky-500/15',
-  heat: 'border-orange-500/30 bg-orange-500/10 text-orange-200 hover:border-orange-400/50 hover:bg-orange-500/15',
-  dry: 'border-teal-500/30 bg-teal-500/10 text-teal-200 hover:border-teal-400/50 hover:bg-teal-500/15',
-  fan: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:border-indigo-400/50 hover:bg-indigo-500/15',
-  auto: 'border-pink-500/30 bg-pink-500/10 text-pink-200 hover:border-pink-400/50 hover:bg-pink-500/15',
+  cool: 'border-sky-400/35 bg-sky-400/10 text-sky-200 hover:border-sky-400/55 hover:bg-sky-400/15',
+  heat: 'border-orange-400/35 bg-orange-400/10 text-orange-200 hover:border-orange-400/55 hover:bg-orange-400/15',
+  dry: 'border-violet-400/35 bg-violet-400/10 text-violet-200 hover:border-violet-400/55 hover:bg-violet-400/15',
+  fan: 'border-slate-400/40 bg-slate-400/12 text-slate-200 hover:border-slate-300/60 hover:bg-slate-400/20',
+  auto: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-200 hover:border-emerald-400/55 hover:bg-emerald-400/15',
 } as const;
 
 export function PresetChips({

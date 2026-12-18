@@ -27,6 +27,7 @@ export interface AirConVisualizerProps {
   mode: UnitMode | null;
   fan: number | null;
   vaneVertical: number | null;
+  indoorTemp?: number | null;
   setpoint: number | null;
   isPending: boolean;
 }
@@ -243,6 +244,7 @@ export function AirConVisualizer({
   mode,
   fan,
   vaneVertical,
+  indoorTemp = null,
   setpoint,
   isPending,
 }: AirConVisualizerProps) {
@@ -304,11 +306,21 @@ export function AirConVisualizer({
     mode,
     fan,
     vaneVertical,
+    indoorTemp,
+    setpoint,
     isPending,
   });
 
-  const { isLouverOpen, isAirflowVisible, isLedPulsing, palette, fanMetrics, vane } =
-    derived;
+  const {
+    isLouverOpen,
+    isAirflowVisible,
+    isLedPulsing,
+    palette,
+    airflowPalette,
+    autoAction,
+    fanMetrics,
+    vane,
+  } = derived;
 
   const isDucted = modelId === 'ducted-ceiling';
   const isMatteBlack = modelId === 'split-designer-black';
@@ -355,8 +367,12 @@ export function AirConVisualizer({
     VISUAL_MODEL_OPTIONS.find((item) => item.id === modelId) ??
     VISUAL_MODEL_OPTIONS[0];
 
+  const autoActionSuffix =
+    mode === 'auto' && autoAction ? ` (${autoAction})` : '';
   const ariaSummary = `${roomName} ${selectedModelMeta.label} visualizer: ${
-    isLouverOpen ? `Running in ${mode ?? 'active'} mode` : 'Off, louver closed'
+    isLouverOpen
+      ? `Running in ${mode ?? 'active'} mode${autoActionSuffix}`
+      : 'Off, louver closed'
   }${isLedPulsing ? ', syncing command' : ''}`;
 
   return (
@@ -365,6 +381,8 @@ export function AirConVisualizer({
       data-testid={`unit-visualizer-${unitId}`}
       data-power={isLouverOpen ? 'on' : 'off'}
       data-mode={mode ?? 'unknown'}
+      data-auto-action={autoAction ?? undefined}
+      data-airflow-color={airflowPalette.primary}
       data-pending={isLedPulsing ? 'true' : 'false'}
       data-model={modelId}
       data-swing={vane.isSwinging ? 'true' : 'false'}
@@ -378,7 +396,7 @@ export function AirConVisualizer({
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
           opacity: isAirflowVisible ? 1 : 0,
-          background: `radial-gradient(ellipse 75% 65% at 50% 60%, ${palette.stageTint}, transparent 75%)`,
+          background: `radial-gradient(ellipse 75% 65% at 50% 60%, ${airflowPalette.stageTint}, transparent 75%)`,
         }}
       />
 
@@ -414,32 +432,64 @@ export function AirConVisualizer({
           <defs>
             {/* Outer soft trapezoidal airflow glow gradient */}
             <linearGradient id={glowGradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={palette.primary} stopOpacity="0.62" />
-              <stop offset="42%" stopColor={palette.glow} stopOpacity="0.28" />
-              <stop offset="85%" stopColor={palette.glow} stopOpacity="0.06" />
-              <stop offset="100%" stopColor={palette.glow} stopOpacity="0" />
+              <stop
+                offset="0%"
+                stopColor={airflowPalette.primary}
+                stopOpacity="0.62"
+              />
+              <stop
+                offset="42%"
+                stopColor={airflowPalette.glow}
+                stopOpacity="0.28"
+              />
+              <stop
+                offset="85%"
+                stopColor={airflowPalette.glow}
+                stopOpacity="0.06"
+              />
+              <stop
+                offset="100%"
+                stopColor={airflowPalette.glow}
+                stopOpacity="0"
+              />
             </linearGradient>
 
             {/* Focused inner glow beam directly under discharge bay */}
             <linearGradient id={coreGlowGradId} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={palette.highlight}
+                stopColor={airflowPalette.highlight}
                 stopOpacity="0.52"
               />
-              <stop offset="55%" stopColor={palette.primary} stopOpacity="0.16" />
-              <stop offset="100%" stopColor={palette.primary} stopOpacity="0" />
+              <stop
+                offset="55%"
+                stopColor={airflowPalette.primary}
+                stopOpacity="0.16"
+              />
+              <stop
+                offset="100%"
+                stopColor={airflowPalette.primary}
+                stopOpacity="0"
+              />
             </linearGradient>
 
             {/* Ribbon stroke gradient */}
             <linearGradient id={ribbonGradId} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={palette.highlight}
+                stopColor={airflowPalette.highlight}
                 stopOpacity="1"
               />
-              <stop offset="68%" stopColor={palette.primary} stopOpacity="0.84" />
-              <stop offset="100%" stopColor={palette.glow} stopOpacity="0.2" />
+              <stop
+                offset="68%"
+                stopColor={airflowPalette.primary}
+                stopOpacity="0.84"
+              />
+              <stop
+                offset="100%"
+                stopColor={airflowPalette.glow}
+                stopOpacity="0.2"
+              />
             </linearGradient>
 
             {/* Soft Gaussian blur for luminous airflow cone */}
@@ -601,14 +651,14 @@ export function AirConVisualizer({
                 rx="2.5"
                 fill="#070b14"
               />
-              {/* Subtle mode-colored plenum illumination when on */}
+              {/* Subtle airflow-colored plenum illumination when on */}
               <rect
                 x="52"
                 y="31"
                 width="204"
                 height="14"
                 rx="2"
-                fill={palette.primary}
+                fill={airflowPalette.primary}
                 opacity={isAirflowVisible ? 0.16 : 0}
                 className="transition-opacity duration-500"
               />
@@ -820,14 +870,14 @@ export function AirConVisualizer({
                 fill="#070b14"
               />
 
-              {/* Subtle mode-colored inner bay reflection when confirmed power is On */}
+              {/* Subtle airflow-colored inner bay reflection when confirmed power is On */}
               <rect
                 x="52"
                 y="66.5"
                 width="216"
                 height="3"
                 rx="1.5"
-                fill={palette.primary}
+                fill={airflowPalette.primary}
                 opacity={isAirflowVisible ? 0.35 : 0}
                 className="transition-opacity duration-500"
               />
