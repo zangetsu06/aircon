@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #090d16;
+  color: #f8fafc;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -------------------------------------------------------------------------- */
+/* AirConVisualizer lightweight SVG + CSS animations                          */
+/* -------------------------------------------------------------------------- */
+
+@keyframes ac-ribbon-flow {
+  0% {
+    stroke-dashoffset: 68;
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--ac-ribbon-opacity, 0.8);
+  }
+  78% {
+    opacity: calc(var(--ac-ribbon-opacity, 0.8) * 0.85);
+  }
+  100% {
+    stroke-dashoffset: -42;
+    opacity: 0;
+  }
+}
+
+@keyframes ac-glow-breathe {
+  0%,
+  100% {
+    opacity: calc(var(--ac-glow-opacity, 0.65) * 0.84);
+  }
+  50% {
+    opacity: var(--ac-glow-opacity, 0.65);
+  }
+}
+
+@keyframes ac-vane-sweep {
+  0%,
+  100% {
+    transform: translateY(0px) skewX(-6deg) scaleX(0.96) scaleY(0.95);
+  }
+  50% {
+    transform: translateY(2px) skewX(6deg) scaleX(1.08) scaleY(1.06);
+  }
+}
+
+@keyframes ac-louver-sweep {
+  0%,
+  100% {
+    transform: translateY(3.2px) scaleY(0.76);
+  }
+  50% {
+    transform: translateY(7.2px) scaleY(1.18);
+  }
+}
+
+@keyframes ac-ducted-slat-sweep {
+  0%,
+  100% {
+    transform: translateY(1.5px) scaleY(0.75);
+  }
+  50% {
+    transform: translateY(4.5px) scaleY(1.2);
+  }
+}
+
+@keyframes ac-led-pending {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes ac-led-halo-pending {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+.ac-viz-airflow-shell {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition:
+    opacity 450ms ease,
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ac-viz-airflow-shell[data-active="false"] {
+  opacity: 0;
+  transform: scaleX(0.86) scaleY(0.5);
+}
+
+.ac-viz-airflow-shell[data-active="true"] {
+  opacity: 1;
+  transform: skewX(var(--ac-airflow-skew, 0deg))
+    scaleX(var(--ac-airflow-spread, 1))
+    scaleY(var(--ac-airflow-depth, 1));
+}
+
+.ac-viz-airflow-shell[data-active="true"][data-swing="true"] {
+  animation: ac-vane-sweep 3.8s ease-in-out infinite;
+}
+
+.ac-viz-glow-cone {
+  opacity: var(--ac-glow-opacity, 0.65);
+  transition: opacity 450ms ease;
+}
+
+.ac-viz-airflow-shell[data-active="true"] .ac-viz-glow-cone {
+  animation: ac-glow-breathe calc(var(--ac-flow-duration, 2s) * 1.45)
+    ease-in-out infinite;
+}
+
+.ac-viz-ribbon {
+  stroke-dasharray: 28 82;
+  stroke-dashoffset: 68;
+  opacity: 0;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.ac-viz-airflow-shell[data-active="true"] .ac-viz-ribbon {
+  animation-name: ac-ribbon-flow;
+  animation-duration: var(--ac-flow-duration, 2s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ac-viz-louver {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(var(--ac-louver-drop, 0px))
+    scaleY(var(--ac-louver-scale-y, 0.3));
+}
+
+.ac-viz-louver[data-open="true"][data-swing="true"] {
+  animation: ac-louver-sweep 3.8s ease-in-out infinite;
+}
+
+.ac-viz-ducted-slat {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 400ms ease;
+}
+
+.ac-viz-ducted-slat[data-open="false"] {
+  transform: translateY(0px) scaleY(0.45);
+  opacity: 0.72;
+}
+
+.ac-viz-ducted-slat[data-open="true"] {
+  transform: translateY(3px) scaleY(1);
+  opacity: 1;
+}
+
+.ac-viz-ducted-slat[data-open="true"][data-swing="true"] {
+  animation: ac-ducted-slat-sweep 3.8s ease-in-out infinite;
+}
+
+.ac-viz-led-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 300ms ease,
+    opacity 300ms ease;
+}
+
+.ac-viz-led-dot[data-pending="true"] {
+  animation: ac-led-pending 1.25s ease-in-out infinite;
+}
+
+.ac-viz-led-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.ac-viz-led-halo[data-pending="true"] {
+  animation: ac-led-halo-pending 1.25s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-viz-airflow-shell,
+  .ac-viz-airflow-shell[data-active="true"][data-swing="true"],
+  .ac-viz-airflow-shell[data-active="true"] .ac-viz-glow-cone,
+  .ac-viz-airflow-shell[data-active="true"] .ac-viz-ribbon,
+  .ac-viz-louver[data-open="true"][data-swing="true"],
+  .ac-viz-ducted-slat[data-open="true"][data-swing="true"],
+  .ac-viz-led-dot[data-pending="true"],
+  .ac-viz-led-halo[data-pending="true"] {
+    animation: none !important;
+  }
+
+  .ac-viz-airflow-shell,
+  .ac-viz-glow-cone,
+  .ac-viz-louver,
+  .ac-viz-ducted-slat,
+  .ac-viz-led-dot {
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Keep calm, legible static ribbons & pending ring under reduced motion */
+  .ac-viz-airflow-shell[data-active="true"] .ac-viz-ribbon {
+    stroke-dashoffset: 16;
+    opacity: calc(var(--ac-ribbon-opacity, 0.8) * 0.7);
+  }
+
+  .ac-viz-led-halo[data-pending="true"] {
+    opacity: 0.45;
+  }
+}
