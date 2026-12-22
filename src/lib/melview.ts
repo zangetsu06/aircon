@@ -112,6 +112,8 @@ interface RawUnitCapabilities {
   maxtemps?: Record<string, RawMaxTempEntry>;
   fanstage?: number | string;
   hasairdir?: number | string | boolean;
+  hasairdirh?: number | string | boolean;
+  hasswing?: number | string | boolean;
   hasairauto?: number | string | boolean;
   hasdrymode?: number | string | boolean;
   hasautomode?: number | string | boolean;
@@ -252,6 +254,7 @@ function normalizeCapabilities(raw?: RawUnitCapabilities | null): UnitCapabiliti
     modes,
     fanStages: toNumberOrNull(caps.fanstage),
     hasVaneVertical: isTruthyFlag(caps.hasairdir),
+    hasVaneHorizontal: isTruthyFlag(caps.hasairdirh),
     hasVaneAuto: isTruthyFlag(caps.hasairauto),
     coolOnly,
   };

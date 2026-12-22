@@ -29,6 +29,7 @@ export interface UnitCapabilities {
   modes: UnitMode[];
   fanStages: number | null;
   hasVaneVertical: boolean;
+  hasVaneHorizontal: boolean;
   hasVaneAuto: boolean;
   coolOnly: boolean;
 }

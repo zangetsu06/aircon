@@ -27,6 +27,7 @@ export interface AirConVisualizerProps {
   mode: UnitMode | null;
   fan: number | null;
   vaneVertical: number | null;
+  vaneHorizontal?: number | null;
   indoorTemp?: number | null;
   setpoint: number | null;
   isPending: boolean;
@@ -34,57 +35,77 @@ export interface AirConVisualizerProps {
 
 const SPLIT_RIBBON_PATHS = [
   {
-    d: 'M 74 72 C 70 94, 58 114, 42 136',
+    d: 'M 68 72 C 63 94, 54 114, 42 136',
     delayFactor: 0,
-    widthScale: 0.9,
+    widthScale: 0.88,
   },
   {
-    d: 'M 116 72 C 113 96, 106 116, 98 138',
-    delayFactor: -0.28,
-    widthScale: 1,
+    d: 'M 99 72 C 95 95, 89 116, 82 138',
+    delayFactor: -0.42,
+    widthScale: 0.96,
+  },
+  {
+    d: 'M 130 72 C 128 96, 125 117, 122 139',
+    delayFactor: -0.14,
+    widthScale: 1.02,
   },
   {
     d: 'M 160 72 C 160 96, 160 118, 160 140',
-    delayFactor: -0.56,
+    delayFactor: -0.58,
     widthScale: 1.08,
   },
   {
-    d: 'M 204 72 C 207 96, 214 116, 222 138',
-    delayFactor: -0.18,
-    widthScale: 1,
+    d: 'M 190 72 C 192 96, 195 117, 198 139',
+    delayFactor: -0.28,
+    widthScale: 1.02,
   },
   {
-    d: 'M 246 72 C 250 94, 262 114, 278 136',
-    delayFactor: -0.74,
-    widthScale: 0.9,
+    d: 'M 221 72 C 225 95, 231 116, 238 138',
+    delayFactor: -0.72,
+    widthScale: 0.96,
+  },
+  {
+    d: 'M 252 72 C 257 94, 266 114, 278 136',
+    delayFactor: -0.86,
+    widthScale: 0.88,
   },
 ] as const;
 
 const DUCTED_RIBBON_PATHS = [
   {
-    d: 'M 72 50 C 68 80, 62 108, 52 136',
-    delayFactor: -0.12,
-    widthScale: 0.9,
+    d: 'M 68 50 C 64 80, 58 108, 48 136',
+    delayFactor: -0.08,
+    widthScale: 0.88,
   },
   {
-    d: 'M 116 50 C 114 80, 110 108, 106 138',
-    delayFactor: -0.42,
-    widthScale: 1,
+    d: 'M 99 50 C 96 80, 92 108, 86 138',
+    delayFactor: -0.46,
+    widthScale: 0.96,
+  },
+  {
+    d: 'M 130 50 C 129 81, 126 109, 124 139',
+    delayFactor: -0.20,
+    widthScale: 1.02,
   },
   {
     d: 'M 160 50 C 160 82, 160 110, 160 140',
-    delayFactor: -0.68,
+    delayFactor: -0.62,
     widthScale: 1.08,
   },
   {
-    d: 'M 204 50 C 206 80, 210 108, 214 138',
-    delayFactor: -0.24,
-    widthScale: 1,
+    d: 'M 190 50 C 191 81, 194 109, 196 139',
+    delayFactor: -0.34,
+    widthScale: 1.02,
   },
   {
-    d: 'M 248 50 C 252 80, 258 108, 268 136',
-    delayFactor: -0.82,
-    widthScale: 0.9,
+    d: 'M 221 50 C 224 80, 228 108, 234 138',
+    delayFactor: -0.76,
+    widthScale: 0.96,
+  },
+  {
+    d: 'M 252 50 C 256 80, 262 108, 272 136',
+    delayFactor: -0.90,
+    widthScale: 0.88,
   },
 ] as const;
 
@@ -244,6 +265,7 @@ export function AirConVisualizer({
   mode,
   fan,
   vaneVertical,
+  vaneHorizontal = null,
   indoorTemp = null,
   setpoint,
   isPending,
@@ -306,6 +328,7 @@ export function AirConVisualizer({
     mode,
     fan,
     vaneVertical,
+    vaneHorizontal,
     indoorTemp,
     setpoint,
     isPending,
@@ -320,6 +343,7 @@ export function AirConVisualizer({
     autoAction,
     fanMetrics,
     vane,
+    horizontalVane,
   } = derived;
 
   const isDucted = modelId === 'ducted-ceiling';
@@ -334,6 +358,8 @@ export function AirConVisualizer({
     '--ac-airflow-skew': `${vane.airflowSkewDeg}deg`,
     '--ac-airflow-spread': String(vane.airflowSpreadScale),
     '--ac-airflow-depth': String(vane.airflowDepthScale),
+    '--ac-airflow-shift-x': `${horizontalVane.airflowShiftX}px`,
+    '--ac-airflow-h-spread': String(horizontalVane.airflowSpreadScaleX),
     '--ac-louver-drop': `${vane.louverDropPx}px`,
     '--ac-louver-scale-y': String(vane.louverScaleY),
   } as CSSProperties;
@@ -386,6 +412,7 @@ export function AirConVisualizer({
       data-pending={isLedPulsing ? 'true' : 'false'}
       data-model={modelId}
       data-swing={vane.isSwinging ? 'true' : 'false'}
+      data-h-swing={horizontalVane.isSwinging ? 'true' : 'false'}
       data-fan-tier={fanMetrics.tier}
       style={cssVars}
       className="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-950/90 via-slate-900/70 to-slate-900/20 px-1.5 pt-5 pb-2"
@@ -473,8 +500,15 @@ export function AirConVisualizer({
               />
             </linearGradient>
 
-            {/* Ribbon stroke gradient */}
-            <linearGradient id={ribbonGradId} x1="0" y1="0" x2="0" y2="1">
+            {/* Ribbon stroke gradient (userSpaceOnUse so straight vertical center path renders) */}
+            <linearGradient
+              id={ribbonGradId}
+              gradientUnits="userSpaceOnUse"
+              x1="160"
+              y1={isDucted ? 50 : 72}
+              x2="160"
+              y2="140"
+            >
               <stop
                 offset="0%"
                 stopColor={airflowPalette.highlight}
@@ -562,47 +596,53 @@ export function AirConVisualizer({
             data-active={isAirflowVisible ? 'true' : 'false'}
             data-swing={vane.isSwinging ? 'true' : 'false'}
           >
-            {/* Outer diffused glow cone */}
-            <path
-              className="ac-viz-glow-cone"
-              d={
-                isDucted
-                  ? 'M 54 48 L 266 48 L 298 140 L 22 140 Z'
-                  : 'M 54 71 L 266 71 L 302 142 L 18 142 Z'
-              }
-              fill={`url(#${glowGradId})`}
-              filter={`url(#${blurFilterId})`}
-            />
-
-            {/* Inner focused glow sheen right below discharge slot */}
-            <path
-              className="ac-viz-glow-cone"
-              d={
-                isDucted
-                  ? 'M 74 48 L 246 48 L 268 130 L 52 130 Z'
-                  : 'M 74 71 L 246 71 L 272 132 L 48 132 Z'
-              }
-              fill={`url(#${coreGlowGradId})`}
-              filter={`url(#${blurFilterId})`}
-            />
-
-            {/* Subtle staggered flowing air ribbons */}
-            {ribbonPaths.map((ribbon, index) => (
+            <g
+              className="ac-viz-airflow-h"
+              data-active={isAirflowVisible ? 'true' : 'false'}
+              data-h-swing={horizontalVane.isSwinging ? 'true' : 'false'}
+            >
+              {/* Outer diffused glow cone */}
               <path
-                key={index}
-                d={ribbon.d}
-                fill="none"
-                stroke={`url(#${ribbonGradId})`}
-                strokeWidth={Number(
-                  (fanMetrics.strokeWidth * ribbon.widthScale).toFixed(2)
-                )}
-                strokeLinecap="round"
-                className="ac-viz-ribbon"
-                style={{
-                  animationDelay: `calc(var(--ac-flow-duration, 2s) * ${ribbon.delayFactor})`,
-                }}
+                className="ac-viz-glow-cone"
+                d={
+                  isDucted
+                    ? 'M 54 48 L 266 48 L 298 140 L 22 140 Z'
+                    : 'M 54 71 L 266 71 L 302 142 L 18 142 Z'
+                }
+                fill={`url(#${glowGradId})`}
+                filter={`url(#${blurFilterId})`}
               />
-            ))}
+
+              {/* Inner focused glow sheen right below discharge slot */}
+              <path
+                className="ac-viz-glow-cone"
+                d={
+                  isDucted
+                    ? 'M 74 48 L 246 48 L 268 130 L 52 130 Z'
+                    : 'M 74 71 L 246 71 L 272 132 L 48 132 Z'
+                }
+                fill={`url(#${coreGlowGradId})`}
+                filter={`url(#${blurFilterId})`}
+              />
+
+              {/* Staggered flowing air ribbons across left, center, and right */}
+              {ribbonPaths.map((ribbon, index) => (
+                <path
+                  key={index}
+                  d={ribbon.d}
+                  fill="none"
+                  stroke={`url(#${ribbonGradId})`}
+                  strokeWidth={Number(
+                    (fanMetrics.strokeWidth * ribbon.widthScale).toFixed(2)
+                  )}
+                  strokeLinecap="round"
+                  className="ac-viz-ribbon"
+                  style={{
+                    animationDelay: `calc(var(--ac-flow-duration, 2s) * ${ribbon.delayFactor})`,
+                  }}
+                />
+              ))}
+            </g>
           </g>
 
           {/* ---------------------------------------------------------------- */}

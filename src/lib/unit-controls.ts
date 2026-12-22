@@ -44,12 +44,26 @@ const FAN_LABEL_MAP: Record<number, { label: string; shortLabel: string }> = {
 
 const VANE_LABEL_MAP: Record<number, { label: string; shortLabel: string }> = {
   0: { label: 'Auto', shortLabel: 'Auto' },
-  1: { label: 'Highest', shortLabel: 'Pos 1' },
-  2: { label: 'High', shortLabel: 'Pos 2' },
-  3: { label: 'Middle', shortLabel: 'Pos 3' },
-  4: { label: 'Low', shortLabel: 'Pos 4' },
-  5: { label: 'Lowest', shortLabel: 'Pos 5' },
+  1: { label: 'Highest', shortLabel: 'Highest' },
+  2: { label: 'High', shortLabel: 'High' },
+  3: { label: 'Middle', shortLabel: 'Middle' },
+  4: { label: 'Low', shortLabel: 'Low' },
+  5: { label: 'Lowest', shortLabel: 'Lowest' },
   7: { label: 'Swing', shortLabel: 'Swing' },
+};
+
+const HORIZONTAL_VANE_LABEL_MAP: Record<
+  number,
+  { label: string; shortLabel: string }
+> = {
+  0: { label: 'Auto', shortLabel: 'Auto' },
+  1: { label: 'Far Left', shortLabel: 'Far Left' },
+  2: { label: 'Left', shortLabel: 'Left' },
+  3: { label: 'Center', shortLabel: 'Center' },
+  4: { label: 'Right', shortLabel: 'Right' },
+  5: { label: 'Far Right', shortLabel: 'Far Right' },
+  8: { label: 'Wide', shortLabel: 'Wide' },
+  12: { label: 'Swing', shortLabel: 'Swing' },
 };
 
 export function getTempBounds(
@@ -176,6 +190,38 @@ export function getVaneLabel(vane: number | null): string {
   return VANE_LABEL_MAP[vane]?.label ?? `Pos ${vane}`;
 }
 
+export function getSupportedHorizontalVaneOptions(
+  capabilities: UnitCapabilities,
+  currentVane: number | null
+): VaneOption[] {
+  if (!capabilities.hasVaneHorizontal) {
+    return [];
+  }
+
+  const values: number[] = [];
+  if (capabilities.hasVaneAuto) {
+    values.push(0);
+  }
+  values.push(12, 8, 1, 2, 3, 4, 5);
+
+  if (currentVane !== null && !values.includes(currentVane)) {
+    values.push(currentVane);
+  }
+
+  return values.map((value) => {
+    const meta = HORIZONTAL_VANE_LABEL_MAP[value] ?? {
+      label: `Position ${value}`,
+      shortLabel: `Pos ${value}`,
+    };
+    return { value, label: meta.label, shortLabel: meta.shortLabel };
+  });
+}
+
+export function getHorizontalVaneLabel(vane: number | null): string {
+  if (vane === null) return 'Unknown';
+  return HORIZONTAL_VANE_LABEL_MAP[vane]?.label ?? `Pos ${vane}`;
+}
+
 export function resolveDisplayConnectionState(options: {
   unitConnectionState: UnitSnapshot['connectionState'];
   isSyncing: boolean;
@@ -222,7 +268,10 @@ export function describeCommand(command: UnitCommandInput): string {
     parts.push(`Fan ${FAN_LABEL_MAP[command.fan]?.shortLabel ?? command.fan}`);
   }
   if (command.vaneVertical !== undefined) {
-    parts.push(`Vane ${VANE_LABEL_MAP[command.vaneVertical]?.shortLabel ?? command.vaneVertical}`);
+    parts.push(`Up/Down ${VANE_LABEL_MAP[command.vaneVertical]?.shortLabel ?? command.vaneVertical}`);
+  }
+  if (command.vaneHorizontal !== undefined) {
+    parts.push(`Wide ${HORIZONTAL_VANE_LABEL_MAP[command.vaneHorizontal]?.shortLabel ?? command.vaneHorizontal}`);
   }
   return parts.length > 0 ? parts.join(' · ') : 'Update unit';
 }

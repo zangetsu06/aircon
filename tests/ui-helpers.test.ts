@@ -3,8 +3,11 @@ import { HOUSEHOLD_PRESETS, resolvePresetActions } from '@/lib/presets';
 import type { UnitCapabilities, UnitSnapshot } from '@/lib/types';
 import {
   computeSteppedSetpoint,
+  describeCommand,
   formatRelativeAge,
+  getHorizontalVaneLabel,
   getSupportedFanOptions,
+  getSupportedHorizontalVaneOptions,
   getSupportedVaneOptions,
   resolveDisplayConnectionState,
 } from '@/lib/unit-controls';
@@ -21,6 +24,7 @@ function makeUnit(overrides: Partial<UnitSnapshot> = {}): UnitSnapshot {
     modes: ['cool', 'heat', 'fan', 'dry', 'auto'],
     fanStages: 5,
     hasVaneVertical: true,
+    hasVaneHorizontal: true,
     hasVaneAuto: true,
     coolOnly: false,
   };
@@ -92,6 +96,53 @@ describe('Milestone 2 UI Helpers & Presets', () => {
     ).map((o) => o.value);
     expect(values).not.toContain(0);
     expect(values).toContain(7);
+  });
+
+  it('exposes horizontal (wide) vane options based on hasVaneHorizontal and preserves reported values', () => {
+    const noHorizontal = makeUnit({
+      capabilities: {
+        ...makeUnit().capabilities,
+        hasVaneHorizontal: false,
+      },
+    });
+    expect(
+      getSupportedHorizontalVaneOptions(noHorizontal.capabilities, 12)
+    ).toEqual([]);
+
+    const fullHorizontal = makeUnit();
+    expect(
+      getSupportedHorizontalVaneOptions(fullHorizontal.capabilities, 12).map(
+        (o) => o.value
+      )
+    ).toEqual([0, 12, 8, 1, 2, 3, 4, 5]);
+
+    const manualHorizontalOnly = makeUnit({
+      capabilities: {
+        ...makeUnit().capabilities,
+        hasVaneHorizontal: true,
+        hasVaneAuto: false,
+      },
+    });
+    const values = getSupportedHorizontalVaneOptions(
+      manualHorizontalOnly.capabilities,
+      9
+    ).map((o) => o.value);
+    expect(values).not.toContain(0);
+    expect(values).toContain(9);
+
+    expect(getHorizontalVaneLabel(0)).toBe('Auto');
+    expect(getHorizontalVaneLabel(1)).toBe('Far Left');
+    expect(getHorizontalVaneLabel(2)).toBe('Left');
+    expect(getHorizontalVaneLabel(3)).toBe('Center');
+    expect(getHorizontalVaneLabel(4)).toBe('Right');
+    expect(getHorizontalVaneLabel(5)).toBe('Far Right');
+    expect(getHorizontalVaneLabel(8)).toBe('Wide');
+    expect(getHorizontalVaneLabel(12)).toBe('Swing');
+    expect(getHorizontalVaneLabel(null)).toBe('Unknown');
+
+    expect(
+      describeCommand({ vaneVertical: 7, vaneHorizontal: 12 })
+    ).toBe('Up/Down Swing · Wide Swing');
   });
 
   it('adapts fan options to fanStages and includes current reported value', () => {

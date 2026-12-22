@@ -76,6 +76,52 @@ describe('POST /api/units/[id]/command ACK & 5-second timeout handling', () => {
     });
   });
 
+  it('sends AV and AH tokens for Up/Down and Wide vane commands and confirms both', async () => {
+    await getUnits(makeAuthenticatedRequest('http://localhost:3000/api/units'));
+
+    harness.setStatusResponseOverride((pollNumber) => {
+      const confirmed = pollNumber >= 1;
+      return new Response(
+        JSON.stringify({
+          id: harness.state.unitId,
+          power: 1,
+          roomtemp: '24.5',
+          settemp: '22',
+          setmode: 3,
+          setfan: 0,
+          airdir: confirmed ? 7 : 0,
+          airdirh: confirmed ? 12 : 0,
+          error: 'ok',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    });
+
+    const res = await postCommand(
+      makeAuthenticatedRequest('http://localhost:3000/api/units/1001/command', {
+        method: 'POST',
+        body: { vaneVertical: 7, vaneHorizontal: 12 },
+      }),
+      { params: Promise.resolve({ id: '1001' }) }
+    );
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.confirmed).toBe(true);
+    expect(body.unit.capabilities.hasVaneHorizontal).toBe(true);
+    expect(body.unit.status.vaneVertical).toBe(7);
+    expect(body.unit.status.vaneHorizontal).toBe(12);
+
+    const writeCall = harness.calls.find(
+      (c) => c.path === '/unitcommand.aspx' && typeof c.body.commands === 'string'
+    );
+    expect(writeCall?.body).toEqual({
+      unitid: '1001',
+      v: 2,
+      commands: 'AV7,AH12',
+    });
+  });
+
   it('times out within the 5s ACK window with 504, returns lastConfirmedUnit, and clears cache', async () => {
     // Populate cache first
     await getUnits(makeAuthenticatedRequest('http://localhost:3000/api/units'));

@@ -182,6 +182,8 @@ export function createMockMelviewHarness(
         },
         fanstage: 5,
         hasairdir: 1,
+        hasairdirh: 1,
+        hasswing: 1,
         hasairauto: 1,
         hasdrymode: 1,
         hasautomode: 1,

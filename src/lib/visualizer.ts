@@ -439,6 +439,87 @@ export function getVaneAirflowTransform(
   }
 }
 
+export interface HorizontalVaneTransform {
+  isSwinging: boolean;
+  airflowShiftX: number;
+  airflowSpreadScaleX: number;
+  positionLabel: string;
+}
+
+export function getHorizontalVaneTransform(
+  vaneHorizontal: number | null | undefined,
+  power: boolean
+): HorizontalVaneTransform {
+  if (!power) {
+    return {
+      isSwinging: false,
+      airflowShiftX: 0,
+      airflowSpreadScaleX: 1,
+      positionLabel: 'Closed',
+    };
+  }
+
+  switch (vaneHorizontal) {
+    case 12:
+      return {
+        isSwinging: true,
+        airflowShiftX: 0,
+        airflowSpreadScaleX: 1.04,
+        positionLabel: 'Swing',
+      };
+    case 8:
+      return {
+        isSwinging: false,
+        airflowShiftX: 0,
+        airflowSpreadScaleX: 1.14,
+        positionLabel: 'Wide',
+      };
+    case 1:
+      return {
+        isSwinging: false,
+        airflowShiftX: -14,
+        airflowSpreadScaleX: 0.92,
+        positionLabel: 'Far Left',
+      };
+    case 2:
+      return {
+        isSwinging: false,
+        airflowShiftX: -7,
+        airflowSpreadScaleX: 0.96,
+        positionLabel: 'Left',
+      };
+    case 4:
+      return {
+        isSwinging: false,
+        airflowShiftX: 7,
+        airflowSpreadScaleX: 0.96,
+        positionLabel: 'Right',
+      };
+    case 5:
+      return {
+        isSwinging: false,
+        airflowShiftX: 14,
+        airflowSpreadScaleX: 0.92,
+        positionLabel: 'Far Right',
+      };
+    case 3:
+      return {
+        isSwinging: false,
+        airflowShiftX: 0,
+        airflowSpreadScaleX: 1,
+        positionLabel: 'Center',
+      };
+    case 0:
+    default:
+      return {
+        isSwinging: false,
+        airflowShiftX: 0,
+        airflowSpreadScaleX: 1,
+        positionLabel: 'Auto',
+      };
+  }
+}
+
 export interface DerivedVisualizerState {
   isLouverOpen: boolean;
   isAirflowVisible: boolean;
@@ -448,6 +529,7 @@ export interface DerivedVisualizerState {
   autoAction: AutoAirflowAction | null;
   fanMetrics: FanAirflowMetrics;
   vane: VaneAirflowTransform;
+  horizontalVane: HorizontalVaneTransform;
 }
 
 export function deriveVisualizerState(input: {
@@ -456,6 +538,7 @@ export function deriveVisualizerState(input: {
   mode: UnitMode | null;
   fan: number | null;
   vaneVertical: number | null;
+  vaneHorizontal?: number | null;
   indoorTemp?: number | null;
   setpoint?: number | null;
   isPending: boolean;
@@ -478,5 +561,9 @@ export function deriveVisualizerState(input: {
     autoAction: airflow.autoAction,
     fanMetrics: getFanAirflowMetrics(input.fan, Boolean(input.standby)),
     vane: getVaneAirflowTransform(input.vaneVertical, input.power),
+    horizontalVane: getHorizontalVaneTransform(
+      input.vaneHorizontal,
+      input.power
+    ),
   };
 }

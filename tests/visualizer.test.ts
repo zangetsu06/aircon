@@ -5,6 +5,7 @@ import {
   VISUAL_MODEL_STORAGE_KEY,
   deriveVisualizerState,
   getFanAirflowMetrics,
+  getHorizontalVaneTransform,
   getVaneAirflowTransform,
   getVisualizerAirflowPalette,
   getVisualizerModePalette,
@@ -143,6 +144,39 @@ describe('AirConVisualizer helpers', () => {
       lowest.airflowSpreadScale
     );
     expect(highest.airflowSkewDeg).not.toBe(lowest.airflowSkewDeg);
+  });
+
+  it('computes horizontal (wide) vane shift, spread, and swing only when powered on', () => {
+    const offSwing = getHorizontalVaneTransform(12, false);
+    expect(offSwing.isSwinging).toBe(false);
+    expect(offSwing.positionLabel).toBe('Closed');
+    expect(offSwing.airflowShiftX).toBe(0);
+
+    const onSwing = getHorizontalVaneTransform(12, true);
+    expect(onSwing.isSwinging).toBe(true);
+    expect(onSwing.positionLabel).toBe('Swing');
+    expect(onSwing.airflowSpreadScaleX).toBeGreaterThan(1);
+
+    const wide = getHorizontalVaneTransform(8, true);
+    expect(wide.isSwinging).toBe(false);
+    expect(wide.positionLabel).toBe('Wide');
+    expect(wide.airflowSpreadScaleX).toBe(1.14);
+
+    const farLeft = getHorizontalVaneTransform(1, true);
+    const farRight = getHorizontalVaneTransform(5, true);
+    expect(farLeft.airflowShiftX).toBeLessThan(0);
+    expect(farRight.airflowShiftX).toBeGreaterThan(0);
+
+    const derived = deriveVisualizerState({
+      power: true,
+      mode: 'cool',
+      fan: 3,
+      vaneVertical: 7,
+      vaneHorizontal: 8,
+      isPending: false,
+    });
+    expect(derived.horizontalVane.positionLabel).toBe('Wide');
+    expect(derived.horizontalVane.airflowSpreadScaleX).toBe(1.14);
   });
 
   it('never opens louver or shows airflow optimistically while a command is pending', () => {

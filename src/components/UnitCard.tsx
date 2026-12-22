@@ -20,7 +20,9 @@ import {
   computeSteppedSetpoint,
   formatTemperature,
   getFanLabel,
+  getHorizontalVaneLabel,
   getSupportedFanOptions,
+  getSupportedHorizontalVaneOptions,
   getSupportedVaneOptions,
   getVaneLabel,
   resolveDisplayConnectionState,
@@ -130,6 +132,10 @@ export function UnitCard({
     capabilities,
     status.vaneVertical
   );
+  const horizontalVaneOptions = getSupportedHorizontalVaneOptions(
+    capabilities,
+    status.vaneHorizontal
+  );
 
   const indoorDisplay = formatTemperature(status.indoorTemp);
   const setpointDisplay = formatTemperature(
@@ -153,6 +159,7 @@ export function UnitCard({
         mode={status.mode}
         fan={status.fan}
         vaneVertical={status.vaneVertical}
+        vaneHorizontal={status.vaneHorizontal}
         indoorTemp={status.indoorTemp}
         setpoint={status.setpoint}
         isPending={isPending}
@@ -473,12 +480,12 @@ export function UnitCard({
               </div>
             </div>
 
-            {/* Vane / Airflow Selector (only if supported by unit) */}
+            {/* Up / Down Airflow Selector (only if supported by unit) */}
             {vaneOptions.length > 0 && (
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                    Vane / Airflow
+                    Up / Down Airflow
                   </p>
                   <span className="text-xs text-slate-400">
                     {getVaneLabel(status.vaneVertical)}
@@ -498,6 +505,51 @@ export function UnitCard({
                         aria-pressed={isSelected}
                         onClick={() =>
                           onSendCommand(unit.id, { vaneVertical: option.value })
+                        }
+                        className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-medium transition active:scale-[0.98] disabled:cursor-not-allowed ${
+                          isSelected
+                            ? 'border-sky-400 bg-sky-500/20 text-sky-100'
+                            : isRequested
+                              ? 'border-sky-400/60 bg-sky-500/15 text-sky-100'
+                              : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 hover:bg-slate-800/80 disabled:opacity-50'
+                        }`}
+                      >
+                        {isRequested && <SpinnerIcon className="h-3.5 w-3.5" />}
+                        <span>{option.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Wide / Horizontal Airflow Selector (only if supported by unit) */}
+            {horizontalVaneOptions.length > 0 && (
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                    Wide Airflow (Left / Right)
+                  </p>
+                  <span className="text-xs text-slate-400">
+                    {getHorizontalVaneLabel(status.vaneHorizontal)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {horizontalVaneOptions.map((option) => {
+                    const isSelected = status.vaneHorizontal === option.value;
+                    const isRequested =
+                      pendingCommand?.command.vaneHorizontal === option.value;
+
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        disabled={isPending || isSelected}
+                        aria-pressed={isSelected}
+                        onClick={() =>
+                          onSendCommand(unit.id, {
+                            vaneHorizontal: option.value,
+                          })
                         }
                         className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-medium transition active:scale-[0.98] disabled:cursor-not-allowed ${
                           isSelected
